@@ -1,5 +1,7 @@
 # pit-feature-store
 
+**[Live demo: https://pit-feature-store.vercel.app](https://pit-feature-store.vercel.app)** (results from this repo's committed synthetic-data run)
+
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
