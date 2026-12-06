@@ -266,6 +266,10 @@ def asof_join(
     out = res.set_index(_RID).reindex(spine_keys[_RID])
     out.index = pd.RangeIndex(len(out))
     out[_TS] = out[_TS].astype("datetime64[us]")
+    for c in cols:
+        if out[c].dtype == object:
+            # DuckDB yields None and pandas yields NaN for missing strings; make them agree.
+            out[c] = out[c].where(out[c].notna(), np.nan)
 
     if view.ttl is not None:
         age = spine_keys[_T] - out[_TS]
