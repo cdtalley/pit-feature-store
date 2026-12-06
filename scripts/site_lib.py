@@ -56,11 +56,14 @@ figure{margin:18px 0}figcaption{color:var(--muted);font-size:13px;margin-top:8px
 svg{display:block;max-width:100%;height:auto}
 .fig{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;overflow:hidden}
 .fig img{display:block;width:100%;height:auto;border-radius:6px;background:#fff}
+.bars{margin:14px 0 4px}.br{display:grid;grid-template-columns:minmax(120px,240px) 1fr 76px;gap:12px;align-items:center;margin:9px 0}
+.bl{font:13.5px ui-monospace,Menlo,monospace;color:#c9d2e4}.bt{background:#0f1730;border-radius:5px;height:20px;overflow:hidden}.bf{height:100%;border-radius:5px}.bv{font:14px ui-monospace,Menlo,monospace;text-align:right}
+th,td{min-width:64px}
 .desk{display:block}.mob{display:none}
 .two{display:grid;gap:18px;grid-template-columns:1fr 1fr}
 ul.tight{padding-left:20px;margin:8px 0}ul.tight li{margin:5px 0}
 footer{border-top:1px solid var(--border);padding:28px 0 44px;color:var(--muted);font-size:14px}
-@media(max-width:700px){.desk{display:none}.mob{display:block}.two{grid-template-columns:1fr}header.hero{padding:36px 0 24px}nav .brand{display:none}h2{font-size:21px}}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.stat{padding:12px}.stat .v{font-size:22px}.br{grid-template-columns:1fr 70px;gap:4px 10px}.bl{grid-column:1/-1}.desk{display:none}.mob{display:block}.two{grid-template-columns:1fr}header.hero{padding:36px 0 24px}nav .brand{display:none}h2{font-size:21px}}
 """
 
 
@@ -98,26 +101,20 @@ def fig_img(src, alt, caption):
     )
 
 
-def hbar(items, vmax=None, title="", unit="", fmt="{:g}", label_w=210, width=620):
-    """items: list of (label, value, color or None). Returns inline SVG."""
+def hbar(items, vmax=None, title="", unit="", fmt="{:g}", label_w=None, width=None):
+    """items: list of (label, value, color or None). Responsive HTML/CSS bars sized from the real values."""
     vmax = vmax or max(v for _, v, *_ in items) or 1
-    row_h, pad = 34, 12
-    bar_w = width - label_w - 70
-    h = pad * 2 + row_h * len(items)
-    out = [
-        f'<svg viewBox="0 0 {width} {h}" role="img" aria-label="{esc(title)}" xmlns="http://www.w3.org/2000/svg">'
-    ]
-    for i, it in enumerate(items):
+    rows = []
+    for it in items:
         label, v = it[0], it[1]
-        color = (it[2] if len(it) > 2 and it[2] else "#6d9bff")
-        y = pad + i * row_h
-        w = max(2, bar_w * (v / vmax))
-        out.append(f'<text x="0" y="{y + 20}" fill="#c9d2e4" font-size="14" font-family="ui-monospace,Menlo,monospace">{esc(label)}</text>')
-        out.append(f'<rect x="{label_w}" y="{y + 5}" width="{bar_w}" height="20" rx="4" fill="#0f1730"/>')
-        out.append(f'<rect x="{label_w}" y="{y + 5}" width="{w:.1f}" height="20" rx="4" fill="{color}"/>')
-        out.append(f'<text x="{label_w + bar_w + 8}" y="{y + 21}" fill="#e9eef8" font-size="14" font-family="ui-monospace,Menlo,monospace">{esc(fmt.format(v))}{esc(unit)}</text>')
-    out.append("</svg>")
-    return "".join(out)
+        color = it[2] if len(it) > 2 and it[2] else "#6d9bff"
+        pct = max(0.5, 100.0 * v / vmax)
+        rows.append(
+            f'<div class="br"><div class="bl">{esc(label)}</div>'
+            f'<div class="bt"><div class="bf" style="width:{pct:.2f}%;background:{color}"></div></div>'
+            f'<div class="bv">{esc(fmt.format(v))}{esc(unit)}</div></div>'
+        )
+    return f'<div class="bars" role="img" aria-label="{esc(title)}">' + "".join(rows) + "</div>"
 
 
 def chart_card(title, svg, caption=""):
