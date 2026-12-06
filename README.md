@@ -162,20 +162,22 @@ import pandas as pd
 from pit_feature_store import FeatureRegistry, FeatureView, OfflineStore, verify_point_in_time
 
 registry = FeatureRegistry()
-registry.register(FeatureView(
-    name="billing",
-    entity_keys=("customer_id",),
-    features=("failed_payments",),
-    timestamp_col="invoice_ts",      # when the value became true
-    created_col="ingested_ts",       # when the pipeline learned it
-    ttl=timedelta(days=45),
-))
+registry.register(
+    FeatureView(
+        name="billing",
+        entity_keys=("customer_id",),
+        features=("failed_payments",),
+        timestamp_col="invoice_ts",  # when the value became true
+        created_col="ingested_ts",  # when the pipeline learned it
+        ttl=timedelta(days=45),
+    )
+)
 
 store = OfflineStore(registry)
-store.ingest("billing", billing_rows)                       # raw rows, any time, repeatedly
+store.ingest("billing", billing_rows)  # raw rows, any time, repeatedly
 
 train = store.get_historical_features(spine, ["billing:failed_payments"])
-verify_point_in_time(train, ["billing"])                    # raises LeakageError on any future value
+verify_point_in_time(train, ["billing"])  # raises LeakageError on any future value
 ```
 
 Skew detection takes any two frames:
@@ -183,8 +185,10 @@ Skew detection takes any two frames:
 ```python
 from pit_feature_store import detect_skew
 
-report = detect_skew(offline_values, served_values, features, keys=["customer_id", "event_timestamp"])
-report.flagged()        # ['billing__monthly_charge', ...]
+report = detect_skew(
+    offline_values, served_values, features, keys=["customer_id", "event_timestamp"]
+)
+report.flagged()  # ['billing__monthly_charge', ...]
 print(report.to_markdown())
 ```
 
