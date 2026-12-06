@@ -13,6 +13,13 @@ It is the prevention half of a story that started with a real incident, an inher
 
 ![AUC by training-join method, offline vs production](docs/auc_inflation.png)
 
+## Production context
+
+At a higher-education client (PrismBase AI), Drake Talley inherited a churn model stalled on a "not enough data" verdict, removed the target leakage and rebuilt prediction-time features, reaching a **0.81 test AUC**. At SentriLock he built shared feature sets so later models started from signals that were already trusted.
+
+Those are results from client and production work, not from this repository. Everything in [Results](#results-synthetic-data) below comes from running this code on synthetic data.
+
+
 ## The problem
 
 Every team that builds a churn, fraud, credit or propensity model hits the same trap. Features live in tables that keep updating. Labels are events in the future. A training set is built by joining the two, and the easy join is the wrong one.
