@@ -95,6 +95,7 @@ skew_tbl = table(
 
 n_feat_healthy = len(SK["reports"]["healthy"]["features"])
 body = ""
+body += section("plain", "In plain language", "<p>A model trained on data that includes facts from after the moment it was supposed to predict looks accurate in testing and fails live. This project builds training data using only what was known at each prediction moment, and checks that live predictions use the same inputs as training. In the synthetic test, the careless method scored 0.971 in testing but 0.501, a coin flip, in production, while the careful method scored 0.825 in both. It also flagged all 5 deliberately injected live-data faults with no false alarms.</p>")
 body += section(
     "what",
     "What it does",
