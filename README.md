@@ -2,6 +2,8 @@
 
 **[Live demo: https://pit-feature-store.vercel.app](https://pit-feature-store.vercel.app)** (results from this repo's committed synthetic-data run)
 
+[![Live demo page: top of the page, desktop](docs/demo-screenshot.png)](https://pit-feature-store.vercel.app)
+
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
@@ -14,6 +16,10 @@ It is the prevention half of a story that started with a real incident, an inher
 **Companion repo:** [`leakage-audit`](https://github.com/cdtalley/leakage-audit) *finds* leaked columns in a dataset you already have. `pit-feature-store` is how you build the dataset so they cannot get in.
 
 ![AUC by training-join method, offline vs production](docs/auc_inflation.png)
+
+## In plain language
+
+A model trained on data that includes facts from after the moment it was supposed to predict looks accurate in testing and fails live. This project builds training data using only what was known at each prediction moment, and checks that live predictions use the same inputs as training. In the synthetic test, the careless method scored 0.971 in testing but 0.501, a coin flip, in production, while the careful method scored 0.825 in both. It also flagged all 5 deliberately injected live-data faults with no false alarms.
 
 ## Production context
 
